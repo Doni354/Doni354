@@ -1,0 +1,16 @@
+# Next.js & dependencies
+node_modules/
+.next/
+out/
+.vercel
+next-env.d.ts
+
+# Video studio dependencies & build caches (keep Vercel portfolio deploy clean)
+video-studio/node_modules/
+video-studio/.remotion/
+video-studio/public/captures/
+video-studio/out/*.png
+video-studio/out/*.jpg
+.DS_Store
+Thumbs.db
+

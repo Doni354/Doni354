@@ -1,0 +1,25 @@
+{
+  "name": "doni354-video-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Programmatic 60fps 9:16 portfolio launch video studio for Aidil Fitrah Romadhoni (Doni354)",
+  "scripts": {
+    "studio": "remotion studio src/index.ts --port=3456",
+    "capture": "node scripts/capture_site.mjs",
+    "audio": "python scripts/generate_audio.py",
+    "typecheck": "tsc --noEmit",
+    "render": "remotion render src/index.ts PortfolioShowcase-9x16 out/Doni354-Portfolio-9x16.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --port=3456"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.280",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.280"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "puppeteer-core": "^23.11.1",
+    "typescript": "^5.7.2"
+  }
+}
+

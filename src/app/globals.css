@@ -1,0 +1,367 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-display: var(--font-archivo), "Archivo", sans-serif;
+  --font-serif: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;
+  --font-sans: var(--font-inter), "Inter", system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
+
+  --color-graphite: #0e1013;
+  --color-graphite-raised: #14171c;
+  --color-graphite-sunken: #08090b;
+  --color-obsidian: #07090b;
+  --color-paper: #f4f1e8;
+  --color-paper-raised: #eae6da;
+  --color-alabaster: #f2f1ee;
+  --color-signal: #00e5a0;
+  --color-cad: #2d81ff;
+  --color-gold: #f5b841;
+  --color-coral: #ff5a7a;
+}
+
+:root {
+  --surface-graphite: #0e1013;
+  --surface-graphite-raised: #14171c;
+  --surface-graphite-sunken: #08090b;
+  --surface-obsidian: #07090b;
+  --surface-paper: #f4f1e8;
+  --surface-paper-raised: #eae6da;
+  --ink-light: #f2f1ee;
+  --ink-light-muted: rgba(242, 241, 238, 0.62);
+  --ink-dark: #0e1013;
+  --ink-dark-muted: rgba(14, 16, 19, 0.66);
+  --line-dark: rgba(242, 241, 238, 0.14);
+  --line-dark-strong: rgba(242, 241, 238, 0.28);
+  --line-light: rgba(14, 16, 19, 0.16);
+  --line-light-strong: rgba(14, 16, 19, 0.34);
+  --accent-signal: #00e5a0;
+  --accent-cad: #2d81ff;
+  --accent-gold: #f5b841;
+  --accent-coral: #ff5a7a;
+  --ruler-rail: 60px;
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: dark;
+}
+
+/* Base Reset & Lenis Compatibility */
+html {
+  background-color: var(--surface-graphite);
+  color: var(--ink-light);
+  scroll-behavior: auto;
+  overflow-x: clip;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* ArtCraft-Style Native Scrollbar Suppression When CAD Drafting Ruler Is Active */
+html[data-ruler="on"] {
+  scrollbar-width: none;
+}
+
+html[data-ruler="on"]::-webkit-scrollbar {
+  width: 0px;
+  height: 0px;
+  display: none;
+}
+
+/* Adaptive Custom CAD Cursor Active State (Desktop Fine-Pointer Only) */
+@media (pointer: fine) and (hover: hover) {
+  html[data-cad-cursor="on"],
+  html[data-cad-cursor="on"] body,
+  html[data-cad-cursor="on"] a,
+  html[data-cad-cursor="on"] button,
+  html[data-cad-cursor="on"] [role="button"],
+  html[data-cad-cursor="on"] [role="scrollbar"] {
+    cursor: none !important;
+  }
+
+  html[data-cad-cursor="on"] input,
+  html[data-cad-cursor="on"] textarea,
+  html[data-cad-cursor="on"] select {
+    cursor: text !important;
+  }
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--surface-graphite);
+  color: var(--ink-light);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+/* Precision Selection */
+::selection {
+  background-color: var(--accent-signal);
+  color: #080a0d;
+}
+
+/* Architectural Hairline Grid Overlays */
+.cad-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(242, 241, 238, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(242, 241, 238, 0.04) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.cad-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(14, 16, 19, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(14, 16, 19, 0.055) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Architectural 11px Corner Crosshair Tick (+) */
+.cad-tick {
+  position: relative;
+  width: 11px;
+  height: 11px;
+  pointer-events: none;
+}
+
+.cad-tick::before,
+.cad-tick::after {
+  content: "";
+  position: absolute;
+  background-color: currentColor;
+}
+
+.cad-tick::before {
+  top: 5px;
+  left: 0;
+  width: 11px;
+  height: 1px;
+}
+
+.cad-tick::after {
+  left: 5px;
+  top: 0;
+  width: 1px;
+  height: 11px;
+}
+
+/* Mechanical Odometer Digit Strip (ArtCraft Ruler Signature) */
+.ruler-digit-viewport {
+  display: inline-block;
+  height: 11px;
+  line-height: 11px;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.ruler-digit-col {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.2, 1);
+  will-change: transform;
+}
+
+.ruler-digit-col > span {
+  height: 11px;
+  line-height: 11px;
+  display: block;
+  text-align: center;
+}
+
+/* Frosted 8-Stop Horizontal Feather Mask for Right-Edge CAD Ruler */
+.ruler-glass-backdrop {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  background: rgba(11, 13, 16, 0.62);
+  mask-image: linear-gradient(
+    to left,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.92) 38%,
+    rgba(0, 0, 0, 0.62) 64%,
+    rgba(0, 0, 0, 0.22) 84%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to left,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.92) 38%,
+    rgba(0, 0, 0, 0.62) 64%,
+    rgba(0, 0, 0, 0.22) 84%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+/* Interactive Card Cursor Spotlight (0px Strict Geometry) */
+.interactive-card {
+  position: relative;
+  --mx: 50%;
+  --my: 50%;
+  --spot-alpha: 0;
+}
+
+.interactive-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--spot-alpha);
+  transition: opacity 220ms var(--ease-expo);
+  background: radial-gradient(
+    340px circle at var(--mx) var(--my),
+    var(--spot-color, rgba(0, 229, 160, 0.11)),
+    transparent 72%
+  );
+  z-index: 1;
+}
+
+/* Kinetic Display Stroke Typography */
+.text-stroke-light {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(242, 241, 238, 0.8);
+}
+
+.text-stroke-signal {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--accent-signal);
+}
+
+.text-stroke-dark {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(14, 16, 19, 0.85);
+}
+
+.text-stroke-coral {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--accent-coral);
+}
+
+.writing-vertical {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dual-Track Counter-Scrolling Kinetic Marquee */
+@keyframes marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marquee-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-marquee-left {
+  display: flex;
+  width: max-content;
+  animation: marquee-left 34s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-right {
+  display: flex;
+  width: max-content;
+  animation: marquee-right 38s linear infinite;
+  will-change: transform;
+}
+
+.marquee-pause:hover .animate-marquee-left,
+.marquee-pause:hover .animate-marquee-right {
+  animation-play-state: paused;
+}
+
+/* Subtle Pure-CSS Ambient Telemetry Dust (Outer Edges Only, Zero JS Cost) */
+@keyframes telemetry-drift {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--dust-opacity, 0.36);
+  }
+  88% {
+    opacity: var(--dust-opacity, 0.36);
+  }
+  100% {
+    transform: translate3d(var(--dust-drift, 6px), 108vh, 0);
+    opacity: 0;
+  }
+}
+
+.ambient-dust-dot {
+  position: absolute;
+  top: 0;
+  width: var(--dust-size, 2px);
+  height: var(--dust-size, 2px);
+  background: var(--dust-color, rgba(0, 229, 160, 0.55));
+  animation: telemetry-drift var(--dust-dur, 20s) linear infinite;
+  animation-delay: var(--dust-delay, 0s);
+  will-change: transform, opacity;
+}
+
+/* Fallback Scrollbar (Mobile / Reduced Motion Only) */
+html:not([data-ruler="on"])::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+html:not([data-ruler="on"])::-webkit-scrollbar-track {
+  background: #08090b;
+}
+
+html:not([data-ruler="on"])::-webkit-scrollbar-thumb {
+  background: rgba(242, 241, 238, 0.22);
+}
+
+html:not([data-ruler="on"])::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-signal);
+}
+
+/* Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-left,
+  .animate-marquee-right,
+  .ambient-dust-dot {
+    animation: none !important;
+  }
+  .ruler-digit-col {
+    transition: none !important;
+  }
+}
+
+/* Crisp Single-Page A4 ATS Print Calibration for /cv */
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111317 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
